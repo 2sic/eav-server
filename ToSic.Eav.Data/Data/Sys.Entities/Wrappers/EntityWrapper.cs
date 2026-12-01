@@ -12,48 +12,31 @@ namespace ToSic.Eav.Data.Sys.Entities;
 [ShowApiWhenReleased(ShowApiMode.Never)]
 public partial class EntityWrapper : IEntity, IEntityWrapper
 {
-    public IEntity Entity { get; private set; }
-
-    /// <summary>
-    /// Initialize the object and store the underlying IEntity.
-    /// </summary>
-    /// <param name="baseEntity"></param>
-    protected EntityWrapper(IEntity baseEntity)
-    {
-        Entity = baseEntity;
-        RootContentsForEqualityCheck = Entity;
-
-        // If it's not itself a wrapper, then we're done
-        if (Entity is not IEntityWrapper wrapper)
-            return;
-
-        // If it's a wrapper, then we must track the root entity for equality checks
-        RootContentsForEqualityCheck = wrapper.RootContentsForEqualityCheck ?? Entity;
-        Decorators = [..wrapper.Decorators];
-    }
+    public IEntity Entity { get; private set; } = null!;
 
     /// <summary>
     /// Initialize the object and store the underlying IEntity. - adding another decorator
     /// </summary>
     /// <param name="baseEntity"></param>
-    /// <param name="decorator">Additional wrapper to add</param>
-    public EntityWrapper(IEntity baseEntity, IDecorator<IEntity>? decorator) : this(baseEntity)
+    /// <param name="moreDecorators">Additional wrapper to add</param>
+    public EntityWrapper(IEntity baseEntity, IDecorator<IEntity>? moreDecorators)
     {
-        if (decorator != null)
-            Decorators = [..Decorators, decorator];
+        SetupModel(baseEntity);
+        if (moreDecorators != null)
+            Decorators = [..Decorators, moreDecorators];
     }
 
     public bool SetupModel(IEntity? source)
     {
         Entity = source!;
-        RootContentsForEqualityCheck = Entity;
+        _rootContentsForEqualityCheck = Entity;
 
         // If it's not itself a wrapper, then we're done
         if (Entity is not IEntityWrapper wrapper)
             return true;
 
         // If it's a wrapper, then we must track the root entity for equality checks
-        RootContentsForEqualityCheck = wrapper.RootContentsForEqualityCheck ?? Entity;
+        _rootContentsForEqualityCheck = wrapper.GetRootContentsForEqualityCheck() ?? Entity;
         Decorators = [..wrapper.Decorators];
         return true;
     }

@@ -4,6 +4,7 @@ using ToSic.Eav.DataSource.Sys;
 using ToSic.Eav.DataSource.Sys.Streams;
 using ToSic.Eav.DataSource.VisualQuery;
 using ToSic.Eav.DataSources.Sys;
+using ToSic.Sys.Context;
 using ToSic.Sys.Utils;
 using static ToSic.Eav.DataSource.DataSourceConstants;
 
@@ -30,10 +31,11 @@ namespace ToSic.Eav.Data.Sys;
 // ReSharper disable once UnusedMember.Global
 public class EntityPicker(
     AppWorkQuick<WorkEntitiesContent> workEntities,
+    IContextService ctxSvc,
     PublicDataSourcePermissionHelper prmHelper,
     IAppReaderFactory appReaders,
     DataSourceBase.Dependencies services)
-    : DataSourceBase(services, "Api.EntPck", connect: [workEntities, prmHelper, appReaders])
+    : DataSourceBase(services, "Api.EntPck", connect: [workEntities, ctxSvc, prmHelper, appReaders])
 {
     #region Configuration-properties
 

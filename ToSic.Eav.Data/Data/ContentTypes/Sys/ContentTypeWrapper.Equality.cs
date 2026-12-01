@@ -4,13 +4,15 @@ namespace ToSic.Eav.Data.ContentTypes.Sys;
 
 partial class ContentTypeWrapper : IEquatable<ContentTypeWrapper>, IEquatable<IMultiWrapper<IContentType>>
 {
-    public IContentType? RootContentsForEqualityCheck => _rootContentsForEqualityCheck.Get(() =>
-    {
-        var contents = GetContents();
-        return contents is IMultiWrapper<IContentType> wrapper
-            ? wrapper.RootContentsForEqualityCheck ?? RootContentsForEqualityCheck
-            : contents;
-    });
+    public IContentType? GetRootContentsForEqualityCheck() =>
+        _rootContentsForEqualityCheck.Get(() =>
+        {
+            var contents = GetContents();
+            return contents is IMultiWrapper<IContentType> wrapper
+                ? wrapper.GetRootContentsForEqualityCheck() ?? GetRootContentsForEqualityCheck()
+                : contents;
+        });
+
     private readonly LazyGet<IContentType?> _rootContentsForEqualityCheck = new();
 
     public static bool operator ==(ContentTypeWrapper d1, ContentTypeWrapper d2) => IsEqual(d1, d2);

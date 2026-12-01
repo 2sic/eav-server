@@ -12,7 +12,7 @@ public static class MultiWrapperEquality
     /// This is used for a fast-compare if objects might be the same.
     /// It's usually just an initial check, followed by Equals checks
     /// </summary>
-    public static int GetWrappedHashCode<T>(IMultiWrapper<T> parent) => parent.RootContentsForEqualityCheck?.GetHashCode() ?? 0;
+    public static int GetWrappedHashCode<T>(IMultiWrapper<T> parent) => parent.GetRootContentsForEqualityCheck()?.GetHashCode() ?? 0;
 
     /// <summary>
     /// Check if two wrappers are holding the same entity
@@ -29,8 +29,8 @@ public static class MultiWrapperEquality
         if (b is null) return false;
         // first ensure that neither parent nor the sub-item are null
         // ReSharper disable once ConvertIfStatementToReturnStatement
-        var aContents = a.RootContentsForEqualityCheck;
-        var bContents = b.RootContentsForEqualityCheck;
+        var aContents = a.GetRootContentsForEqualityCheck();
+        var bContents = b.GetRootContentsForEqualityCheck();
         if (aContents is null) return bContents is null;
 
         // then verify that the underlying entities have the same reference
@@ -51,11 +51,11 @@ public static class MultiWrapperEquality
             return a is null; // 2023-08-08 previously returned false every time, which caused problems on null-checks;
         if (ReferenceEquals(a, b))
             return true;
-        if (a?.RootContentsForEqualityCheck is null)
+        if (a?.GetRootContentsForEqualityCheck() is null)
             return false;
 
         // This is a check if it's exactly that type, but it could be an inherited type, so false must fall to the next check
-        if (b is T && a.RootContentsForEqualityCheck.Equals(b))
+        if (b is T && a.GetRootContentsForEqualityCheck().Equals(b))
             return true;
         return b is IMultiWrapper<T> wrapper && EqualsWrapper(a, wrapper);
     }
@@ -77,6 +77,6 @@ public static class MultiWrapperEquality
         if (b is null) return false;
 
         // check most basic case - they are really the same object or both null - or the same applies to their inner contents
-        return ReferenceEquals(a, b) || Equals(a.RootContentsForEqualityCheck, b?.RootContentsForEqualityCheck);
+        return ReferenceEquals(a, b) || Equals(a.GetRootContentsForEqualityCheck(), b?.GetRootContentsForEqualityCheck());
     }
 }

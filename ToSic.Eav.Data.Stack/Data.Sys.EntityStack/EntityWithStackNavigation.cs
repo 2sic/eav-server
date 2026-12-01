@@ -11,7 +11,7 @@ namespace ToSic.Eav.Data.Sys.EntityStack;
 [PrivateApi]
 [ShowApiWhenReleased(ShowApiMode.Never)]
 internal class EntityWithStackNavigation(IEntity entity, StackAddress stackAddress)
-    : EntityWrapper(entity), IPropertyStackLookup
+    : EntityWrapper(entity, moreDecorators: null), IPropertyStackLookup
 {
     internal readonly PropertyStackNavigator Navigator = new(entity, stackAddress);
 

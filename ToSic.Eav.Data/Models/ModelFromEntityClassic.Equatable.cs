@@ -22,8 +22,8 @@ partial class ModelFromEntityClassic
     public override int GetHashCode()
         => MultiWrapperEquality.GetWrappedHashCode(this);
 
-    IEntity? IMultiWrapper<IEntity>.RootContentsForEqualityCheck
-        => (Entity as IMultiWrapper<IEntity>)?.RootContentsForEqualityCheck ?? Entity;
+    IEntity? IMultiWrapper<IEntity>.GetRootContentsForEqualityCheck() =>
+        (Entity as IMultiWrapper<IEntity>)?.GetRootContentsForEqualityCheck() ?? Entity;
 
     /// <summary>
     /// Ensure that the equality check is done correctly.
