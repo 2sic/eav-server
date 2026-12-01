@@ -16,6 +16,7 @@ using ToSic.Eav.DataSource.DataProviders;
 using ToSic.Eav.DataSources.ImportExport.Sys;
 using ToSic.Eav.DataSources.Query.Dev.Sys;
 using ToSic.Eav.DataSources.Query.Sys;
+using ToSic.Eav.DataSources.Sys;
 using ToSic.Eav.ImportExport.Sys.Bundle;
 using ToSic.Eav.ImportExport.Sys.JsonData;
 using ToSic.Eav.ImportExport.Sys.XmlData;
@@ -48,6 +49,9 @@ public static class StartupEavWork
 
         // New part v16 with better architecture
         services.TryAddTransient<WorkEntities>();
+        services.TryAddTransient<WorkEntitiesContent>(); // New v22
+        services.TryAddTransient<WorkEntitiesWithUrlFilter>();  // new v22
+        services.TryAddTransient<WorkEntitiesGetWithParentAppExperimental>(); // new v22
         services.TryAddTransient<WorkInputTypes>();
         services.TryAddTransient<WorkEntitySave>();
         services.TryAddTransient<WorkEntityCreate>();
@@ -111,6 +115,7 @@ public static class StartupEavWork
         services.TryAddTransient<QueryDevSvc>();
         services.TryAddTransient<QueryDevDebugSvc>();
         services.TryAddTransient<WorkTypePermissions>();
+        services.TryAddTransient<PublicDataSourcePermissionHelper>();
 
         // v22 moving here...
         services.TryAddTransient<EntitiesAdminData>();

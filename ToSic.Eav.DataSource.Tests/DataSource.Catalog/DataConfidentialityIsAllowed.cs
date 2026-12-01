@@ -1,5 +1,6 @@
 ﻿using ToSic.Eav.DataSource.VisualQuery;
 using ToSic.Eav.DataSource.VisualQuery.Sys;
+using ToSic.Sys.Context.Sys;
 using ToSic.Sys.Users;
 
 namespace ToSic.Eav.DataSource.Catalog;
@@ -19,10 +20,10 @@ public class DataConfidentialityIsAllowed
     [InlineData(DataConfidentiality.Internal)]
     [InlineData(DataConfidentiality.Public)]
     public void SystemAdmin(DataConfidentiality confidentiality, bool expected = true) =>
-        Equal(expected, confidentiality.IsAllowed(new UserMock
+        Equal(expected, new DataConfidentialityHelper(null).IsAllowed(confidentiality, new ContextOfUser(new UserMock
         {
             IsSystemAdmin = true
-        }));
+        })));
 
     [Theory]
     [InlineData(DataConfidentiality.Unknown, false)]
@@ -33,10 +34,10 @@ public class DataConfidentialityIsAllowed
     [InlineData(DataConfidentiality.Internal, true)]
     [InlineData(DataConfidentiality.Public, true)]
     public void SiteAdmin(DataConfidentiality confidentiality, bool expected) =>
-        Equal(expected, confidentiality.IsAllowed(new UserMock
+        Equal(expected, new DataConfidentialityHelper(null).IsAllowed(confidentiality, new ContextOfUser(new UserMock
         {
             IsSiteAdmin = true
-        }));
+        })));
 
     [Theory]
     [InlineData(DataConfidentiality.Unknown, false)]
@@ -47,10 +48,10 @@ public class DataConfidentialityIsAllowed
     [InlineData(DataConfidentiality.Internal, true)]
     [InlineData(DataConfidentiality.Public, true)]
     public void ContentAdmin(DataConfidentiality confidentiality, bool expected) =>
-        Equal(expected, confidentiality.IsAllowed(new UserMock
+        Equal(expected, new DataConfidentialityHelper(null).IsAllowed(confidentiality, new ContextOfUser(new UserMock
         {
             IsContentAdmin = true
-        }));
+        })));
 
     [Theory]
     [InlineData(DataConfidentiality.Unknown, false)]
@@ -61,10 +62,10 @@ public class DataConfidentialityIsAllowed
     [InlineData(DataConfidentiality.Internal, true)]
     [InlineData(DataConfidentiality.Public, true)]
     public void ContentEditor(DataConfidentiality confidentiality, bool expected) =>
-        Equal(expected, confidentiality.IsAllowed(new UserMock
+        Equal(expected, new DataConfidentialityHelper(null).IsAllowed(confidentiality, new ContextOfUser(new UserMock
         {
             IsContentAdmin = true
-        }));
+        })));
 
     [Theory]
     [InlineData(DataConfidentiality.Unknown, false)]
@@ -75,6 +76,6 @@ public class DataConfidentialityIsAllowed
     [InlineData(DataConfidentiality.Internal, false)]
     [InlineData(DataConfidentiality.Public, true)]
     public void Anonymous(DataConfidentiality confidentiality, bool expected) =>
-        Equal(expected, confidentiality.IsAllowed(new UserMock()));
+        Equal(expected, new DataConfidentialityHelper(null).IsAllowed(confidentiality, new ContextOfUser(new UserMock())));
 
 }
