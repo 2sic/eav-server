@@ -31,7 +31,7 @@ public class UniqueValueValidationTests(
 
         False(result.IsValid);
         Equal("duplicate", result.Reason);
-        Equal(existing.EntityId, result.ConflictEntityId);
+        Equal(existing.EntityId, result.Id);
         Equal(existing.GetBestTitle(), result.ConflictTitle);
     }
 
@@ -88,7 +88,7 @@ public class UniqueValueValidationTests(
 
         False(result.IsValid);
         Equal("duplicate", result.Reason);
-        Equal(existing.EntityId, result.ConflictEntityId);
+        Equal(existing.EntityId, result.Id);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class UniqueValueValidationTests(
 
         False(result.IsValid);
         Equal("duplicate", result.Reason);
-        Equal(existing.EntityId, result.ConflictEntityId);
+        Equal(existing.EntityId, result.Id);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class UniqueValueValidationTests(
         using var ctx = CreateContext();
         var result = Validate(ctx, [], [], new("Missing.Type", "Slug", "same-slug"));
 
-        True(result.IsValid);
+        False(result.IsValid);
         Equal("type-not-found", result.Reason);
     }
 
@@ -158,12 +158,12 @@ public class UniqueValueValidationTests(
         IsUniqueValidatorTestContext ctx,
         IContentType[] contentTypes,
         IEntity[] existingEntities,
-        UniqueValueValidationRequest request)
+        ValidationSpecs specs)
         => UniqueValueValidation.Validate(
             new TestContentTypes(contentTypes),
             ctx.CreateDataSource(existingEntities),
             ctx.CreateUniqueValueLookup(),
-            request);
+            specs);
 
     private sealed class TestContentTypes(IContentType[] contentTypes) : IAppReadContentTypes
     {

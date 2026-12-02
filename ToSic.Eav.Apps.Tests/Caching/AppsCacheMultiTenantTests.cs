@@ -3,9 +3,9 @@ using ToSic.Eav.Apps.Sys;
 using ToSic.Eav.Apps.Sys.Caching;
 using ToSic.Eav.Apps.Sys.Loaders;
 using ToSic.Eav.Data;
-using ToSic.Eav.Data.Sys.Dimensions;
 using ToSic.Eav.Metadata.Sys;
 using ToSic.Eav.Persistence.Sys.AppState;
+using ToSic.Sys.DI;
 
 namespace ToSic.Eav.Apps.Tests.Caching;
 
@@ -15,22 +15,25 @@ public class AppsCacheCollection { }
 [Collection("AppsCache")]
 public class AppsCacheMultiTenantTests
 {
+    private IAppsCacheManager CreateAppsCacheTac(IAppCacheKeyService appCacheKeyService, LazySvc<IAppsAndZonesLoader> loaders)
+        => new AppsCacheManager(appCacheKeyService, new AppsCacheInMemory(), loaders);
+
     [Fact]
     public void ZonesAreIsolatedByAppCacheKey()
     {
         var loaderTenantA = new FakeAppsAndZonesLoader(() => ZonesWithAppName("TenantA-App"));
         var loaderTenantB = new FakeAppsAndZonesLoader(() => ZonesWithAppName("TenantB-App"));
 
-        var toolsTenantA = new FakeAppLoaderTools(loaderTenantA);
-        var toolsTenantB = new FakeAppLoaderTools(loaderTenantB);
+        //var toolsTenantA = new FakeAppLoaderTools(loaderTenantA);
+        //var toolsTenantB = new FakeAppLoaderTools(loaderTenantB);
 
-        var cacheTenantA = new AppsCache(new FixedAppCacheKeyService("tenant-a"));
-        var cacheTenantB = new AppsCache(new FixedAppCacheKeyService("tenant-b"));
+        var cacheTenantA = CreateAppsCacheTac(new FixedAppCacheKeyService("tenant-a"), new LazySvcInjectable<IAppsAndZonesLoader>(loaderTenantA));
+        var cacheTenantB = CreateAppsCacheTac(new FixedAppCacheKeyService("tenant-b"), new LazySvcInjectable<IAppsAndZonesLoader>(loaderTenantB));
 
         cacheTenantA.PurgeZones();
 
-        var zonesTenantA = cacheTenantA.Zones(toolsTenantA);
-        var zonesTenantB = cacheTenantB.Zones(toolsTenantB);
+        var zonesTenantA = cacheTenantA.Zones();
+        var zonesTenantB = cacheTenantB.Zones();
 
         Equal("TenantA-App", zonesTenantA[1].Apps[12]);
         Equal("TenantB-App", zonesTenantB[1].Apps[12]);
@@ -48,13 +51,12 @@ public class AppsCacheMultiTenantTests
             return ZonesWithAppName(name);
         });
 
-        var tools = new FakeAppLoaderTools(loader);
-        var cache = new AppsCache(new ThrowingAppCacheKeyService());
+        var cache = CreateAppsCacheTac(new ThrowingAppCacheKeyService(), new LazySvcInjectable<IAppsAndZonesLoader>(loader));
 
         cache.PurgeZones();
 
-        var first = cache.Zones(tools);
-        var second = cache.Zones(tools);
+        var first = cache.Zones();
+        var second = cache.Zones();
 
         NotEqual(first[1].Apps[12], second[1].Apps[12]);
         Equal(2, loader.ZonesCallCount);
@@ -64,18 +66,18 @@ public class AppsCacheMultiTenantTests
     public void ZonesIncludeGlobalPresetApp()
     {
         var loader = new FakeAppsAndZonesLoader(() => new Dictionary<int, Zone>());
-        var tools = new FakeAppLoaderTools(loader);
-        var cache = new AppsCache(new FixedAppCacheKeyService("tenant"));
+        //var tools = new FakeAppLoaderTools(loader);
+        var cache = CreateAppsCacheTac(new FixedAppCacheKeyService("tenant"), new LazySvcInjectable<IAppsAndZonesLoader>(loader));
 
         cache.PurgeZones();
 
-        var zones = cache.Zones(tools);
+        var zones = cache.Zones();
 
         True(zones.ContainsKey(KnownAppsConstants.PresetZoneId));
         var presetZone = zones[KnownAppsConstants.PresetZoneId];
         True(presetZone.Apps.ContainsKey(KnownAppsConstants.PresetAppId));
         True(presetZone.Apps.ContainsKey(KnownAppsConstants.GlobalPresetAppId));
-        Equal(KnownAppsConstants.PresetZoneId, cache.ZoneIdOfApp(KnownAppsConstants.GlobalPresetAppId, tools));
+        Equal(KnownAppsConstants.PresetZoneId, cache.ZoneIdOfApp(KnownAppsConstants.GlobalPresetAppId));
     }
 
     private static IDictionary<int, Zone> ZonesWithAppName(string appName)
@@ -111,10 +113,10 @@ public class AppsCacheMultiTenantTests
         public string AppCacheKey(IAppIdentity appIdentity) => throw new InvalidOperationException("No runtime key");
     }
 
-    private sealed class FakeAppLoaderTools(IAppsAndZonesLoader loader) : IAppLoaderTools
-    {
-        public IAppsAndZonesLoader RepositoryLoader(ILog? parentLog) => loader;
-    }
+    //private sealed class FakeAppLoaderTools(IAppsAndZonesLoader loader) : IAppLoaderTools
+    //{
+    //    public IAppsAndZonesLoader RepositoryLoader(ILog? parentLog) => loader;
+    //}
 
     private sealed class FakeAppsAndZonesLoader(Func<IDictionary<int, Zone>> zonesFactory) : IAppsAndZonesLoader
     {
@@ -124,7 +126,7 @@ public class AppsCacheMultiTenantTests
 
         public ILog? Log => null;
 
-        public string PrimaryLanguage { get; set; } = "en-us";
+        //public string PrimaryLanguage { get; set; } = "en-us";
 
         public IAppStateCache AppState(int appId, CodeRefTrail codeRefTrail) =>
             throw new NotImplementedException();
@@ -141,4 +143,19 @@ public class AppsCacheMultiTenantTests
         public ICollection<IContentType> ContentTypes(int appId, IHasMetadataSourceAndExpiring source) =>
             throw new NotImplementedException();
     }
+
+    //private sealed class FakeZoneLoader(Func<IDictionary<int, Zone>> zonesFactory) : IZoneLoader
+    //{
+    //    private int _zonesCalls;
+
+    //    public int ZonesCallCount => _zonesCalls;
+
+    //    public ILog? Log => null;
+
+    //    public IDictionary<int, Zone> Zones()
+    //    {
+    //        _zonesCalls++;
+    //        return zonesFactory();
+    //    }
+    //}
 }

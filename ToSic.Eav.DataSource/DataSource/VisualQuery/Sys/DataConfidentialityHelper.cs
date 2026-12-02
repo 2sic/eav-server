@@ -1,17 +1,21 @@
-﻿using ToSic.Sys.Users;
+﻿using ToSic.Sys.Context;
+using ToSic.Sys.Users;
+using ToSic.Sys.Users.Permissions;
 
 namespace ToSic.Eav.DataSource.VisualQuery.Sys;
 
-internal static class DataConfidentialityHelper
+internal class DataConfidentialityHelper(ILog? parentLog): HelperBase(parentLog, "VQ.DConfCh")
 {
-    public static bool IsAllowed(this DataSourceInfo? dsi, IUser? user)
+    public bool IsAllowed(DataSourceInfo dsi, IContextOfUser? ctx)
     {
+        var l = Log.Fn<bool>($"{nameof(dsi)}: {dsi.VisualQuery?.DataConfidentiality}, {nameof(IContextOfUser.User)}: {ctx?.User?.Id}");
         // If no info is available, return false
-        if (dsi?.VisualQuery == null || user == null)
-            return false;
+        if (dsi.VisualQuery == null || ctx?.User == null)
+            return l.ReturnFalse();
 
         // superusers always allowed
-        return dsi.VisualQuery.DataConfidentiality.IsAllowed(user);
+        var result = IsAllowed(dsi.VisualQuery.DataConfidentiality, ctx);
+        return l.ReturnAndLog(result);
     }
 
     /// <summary>
@@ -20,24 +24,24 @@ internal static class DataConfidentialityHelper
     /// ...and having correct properties set - so IsSiteAdmin is expected to be true, if IsSystemAdmin is true, etc.
     /// </summary>
     /// <param name="confidentiality"></param>
-    /// <param name="user"></param>
+    /// <param name="ctx"></param>
     /// <returns></returns>
-    public static bool IsAllowed(this DataConfidentiality confidentiality, IUser user) =>
+    public bool IsAllowed(DataConfidentiality confidentiality, IContextOfUser ctx) =>
         confidentiality switch
         {
             // Never should never be allowed
             DataConfidentiality.Never => false,
             // Unknown is never allowed, for safety
-            DataConfidentiality.Unknown => user.IsSystemAdmin,
+            DataConfidentiality.Unknown => ctx.User.IsSystemAdmin,
             // Public is always allowed
             DataConfidentiality.Public => true,
             // System & Secret requires system admin - already handled above, but keeping for clarity
-            DataConfidentiality.System => user.IsSystemAdmin,
-            //DataConfidentiality.Secret => user.IsSystemAdmin,
+            DataConfidentiality.System => ctx.User.IsSystemAdmin,
+            //DataConfidentiality.Secret => user.User.IsSystemAdmin,
             // Confidential requires at least site admin
-            DataConfidentiality.Confidential => user.IsSiteAdmin,
+            DataConfidentiality.Confidential => ctx.User.IsSiteAdmin || ctx.Permissions.IsSiteAdmin,
             // Internal requires at least content editor
-            DataConfidentiality.Internal => user.IsContentEditor,
+            DataConfidentiality.Internal => ctx.User.IsContentEditor || ctx.Permissions.IsContentEditor,
             _ => false
         };
 }

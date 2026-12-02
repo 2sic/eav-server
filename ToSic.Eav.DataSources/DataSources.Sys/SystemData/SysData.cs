@@ -8,6 +8,7 @@ using ToSic.Eav.LookUp;
 using ToSic.Eav.LookUp.Sources;
 using ToSic.Eav.LookUp.Sys.Engines;
 using ToSic.Eav.Services;
+using ToSic.Sys.Context;
 using ToSic.Sys.Users;
 using static ToSic.Eav.DataSource.DataSourceConstants;
 
@@ -35,7 +36,7 @@ namespace ToSic.Eav.DataSources.Sys;
     DynamicOut = true
 )]
 // ReSharper disable once UnusedMember.Global
-public sealed class SysData(CustomDataSource.Dependencies services, DataSourceCatalog catalog, DataFactoryGenerator genDataFactory, IDataSourcesService dataSourcesSvc, IUser user)
+public sealed class SysData(CustomDataSource.Dependencies services, DataSourceCatalog catalog, DataFactoryGenerator genDataFactory, IDataSourcesService dataSourcesSvc, IContextService ctxSvc)
     : CustomDataSource(services, $"{DataSourceConstantsInternal.LogPrefix}.SysDat", connect: [catalog, dataSourcesSvc, genDataFactory])
 {
     #region Configuration-properties
@@ -64,19 +65,17 @@ public sealed class SysData(CustomDataSource.Dependencies services, DataSourceCa
 
     private IDataSource GetDataSource()
     {
-        var inStreamName = StreamDefaultName;
-
         // If nothing relevant specified, return trivial message
         if (string.IsNullOrWhiteSpace(SysDataSource))
-            return GetTrivialMessageDs(false, inStreamName, false);
+            return GetTrivialMessageDs(false, StreamDefaultName, false);
 
         // Try to find in catalog, if not found, return trivial message
         var dsInfo = catalog.FindDataSourceInfo(SysDataSource, AppId);
         if (dsInfo == null)
-            return GetTrivialMessageDs(false, inStreamName, false);
+            return GetTrivialMessageDs(false, StreamDefaultName, false);
 
-        if (!dsInfo.IsAllowed(user))
-            return GetTrivialMessageDs(true, inStreamName, false, $"Not allowed, DataConfidentiality: {dsInfo.VisualQuery?.DataConfidentiality}");
+        if (!new DataConfidentialityHelper(Log).IsAllowed(dsInfo, ctxSvc.Context))
+            return GetTrivialMessageDs(true, StreamDefaultName, false, $"Not allowed, DataConfidentiality: {dsInfo.VisualQuery?.DataConfidentiality}");
 
         // Construct basic options and build the source
 

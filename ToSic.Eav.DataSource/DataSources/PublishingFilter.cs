@@ -34,7 +34,6 @@ namespace ToSic.Eav.DataSources;
         StreamDefaultName + InStreamRequiredSuffix,
         StreamDraftsName + InStreamRequiredSuffix
     ],
-    DataConfidentiality = DataConfidentiality.Public,
     HelpLink = "https://go.2sxc.org/DsPublishingFilter")]
 
 public class PublishingFilter : DataSourceBase

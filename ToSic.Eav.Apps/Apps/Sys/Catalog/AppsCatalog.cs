@@ -9,12 +9,11 @@ namespace ToSic.Eav.Apps.Sys.Catalog;
 /// </summary>
 [PrivateApi("internal")]
 [ShowApiWhenReleased(ShowApiMode.Never)]
-public class AppsCatalog(AppsCacheSwitch appsCacheSwitch) : IAppsCatalog
+public class AppsCatalog(IAppsCacheSelector appsCacheSelector)
+    : IAppsCatalog
 {
-    internal readonly AppsCacheSwitch AppsCacheSwitch = appsCacheSwitch;
-
     public IAppIdentityPure AppIdentity(int appId)
-        => new AppIdentityPure(AppsCacheSwitch.Value.ZoneIdOfApp(appId, AppsCacheSwitch.AppLoaderTools), appId);
+        => new AppIdentityPure(appsCacheSelector.Value.ZoneIdOfApp(appId), appId);
 
     public IAppIdentityPure PrimaryAppIdentity(int zoneId)
         => new AppIdentityPure(zoneId, Zones[zoneId].PrimaryAppId);
@@ -29,10 +28,11 @@ public class AppsCatalog(AppsCacheSwitch appsCacheSwitch) : IAppsCatalog
         => Zones[zoneId].Apps;
 
     [field: AllowNull, MaybeNull]
-    public IReadOnlyDictionary<int, Zone> Zones => field ??= AppsCacheSwitch.Value.Zones(AppsCacheSwitch.AppLoaderTools);
+    public IReadOnlyDictionary<int, Zone> Zones => field
+        ??= appsCacheSelector.Value.Zones();
 
-    public Zone Zone(int zoneId) => Zones.TryGetValue(zoneId, out var zone)
-        ? zone
-        : throw new ArgumentOutOfRangeException(nameof(zoneId), zoneId, $@"Zone {zoneId} found");
-
+    public Zone Zone(int zoneId)
+        => Zones.TryGetValue(zoneId, out var zone)
+            ? zone
+            : throw new ArgumentOutOfRangeException(nameof(zoneId), zoneId, $@"Zone {zoneId} found");
 }

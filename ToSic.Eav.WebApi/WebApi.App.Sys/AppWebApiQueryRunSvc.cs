@@ -1,5 +1,4 @@
-﻿using System.Net;
-using ToSic.Eav.Apps.Sys.Permissions;
+﻿using ToSic.Eav.Apps.Sys.Permissions;
 using ToSic.Eav.Context;
 using ToSic.Eav.DataFormats.EavLight;
 using ToSic.Eav.DataSource;
@@ -7,7 +6,6 @@ using ToSic.Eav.DataSource.Query.Sys;
 using ToSic.Eav.DataSource.Sys.Convert;
 using ToSic.Eav.LookUp.Sys.Engines;
 using ToSic.Eav.WebApi.OData.Sys;
-using ToSic.Eav.WebApi.Sys.Helpers.Http;
 using ToSic.Sys.OData;
 using ToSic.Sys.Security.Permissions;
 
@@ -80,24 +78,26 @@ public class AppWebApiQueryRunSvc(AppQueryODataHelper oDataHelper, Generator<ICo
         var l = Log.Fn<Query?>($"name:{queryName}, app:{app.AppId}");
         var query = qryBuilder.TryBuild(app, queryName, appInfo.Lookups, recurseParents: 3);
 
+        // If query not found, throw exception
         if (query == null)
-        {
-            var msg = $"query '{queryName}' not found";
-            throw l.Done(new KeyNotFoundException(msg));
-        }
+            throw l.Done(new KeyNotFoundException($"query '{queryName}' not found"));
 
+        // If user is content editor, no further checks needed
+        if (appInfo.AppCtx.User.IsContentAdmin)
+            return l.Return(query, "user is content editor, no further checks");
+
+        // Check if user has explicit read permissions for the query
         l.A($"Check permission on query {query.Definition.Id}");
-        var permissionChecker = permChecks.ForItem(appInfo.AppCtx, app, (query.Definition as ICanBeEntity).Entity);
-        var readExplicitlyAllowed = permissionChecker.UserMay(GrantSets.ReadSomething).Allowed;
+        var readExplicitlyAllowed = permChecks
+            .ForItem(appInfo.AppCtx, app, (query.Definition as ICanBeEntity).Entity)
+            .UserMay(GrantSets.ReadSomething).Allowed;
 
         // Only return query if permissions ok
-        if (!(readExplicitlyAllowed || appInfo.AppCtx.User.IsContentAdmin))
-        {
-            var msg = $"Request not allowed. User does not have read permissions for query '{queryName}'";
-            throw l.Done(new PermissionDeniedException("Request not allowed; " + msg));
-        }
-
-        return l.Return(query);
+        if (readExplicitlyAllowed)
+            return l.Return(query);
+        
+        var msg = $"Request not allowed; Request not allowed. User does not have read permissions for query '{queryName}'";
+        throw l.Done(new PermissionDeniedException(msg));
     }
 
 

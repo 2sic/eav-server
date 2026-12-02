@@ -3,7 +3,9 @@ using ToSic.Eav.Apps.Sys.Caching;
 using ToSic.Eav.Apps.Sys.Catalog;
 
 namespace ToSic.Eav.Apps.Mocks;
-public class AppsCatalogMock(AppsCacheSwitch appsCacheSwitch) : AppsCatalog(appsCacheSwitch), IAppsCatalog
+public class AppsCatalogMock(IAppsCacheSelector appsCacheSelector)
+    : AppsCatalog(appsCacheSelector),
+        IAppsCatalog
 {
     IAppIdentityPure IAppsCatalog.AppIdentity(int appId)
     {

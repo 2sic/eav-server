@@ -15,7 +15,7 @@ public class EditLoadActivitySettingsHelper(
     Generator<IJsonDataWriter> jsonSerializers,
     IEnumerable<ILoadSettingsProvider> loadSettingsProviders,
     IEnumerable<ILoadSettingsContentTypesProvider> loadSettingsTypesProviders,
-    AppWorkChain<WorkEntities> appEntities)
+    AppWorkChain<WorkEntitiesGetWithParentAppExperimental> appEntities)
     : ServiceBase("Api.LodSet", connect: [jsonSerializers, loadSettingsProviders, loadSettingsTypesProviders, appEntities]),
         IWork<EditLoadDto, EditLoadDto>
 {
@@ -164,13 +164,13 @@ public class EditLoadActivitySettingsHelper(
                 return l.Return([], "no wysiwyg field");
 
             var entities = appEntities.New(appWorkCtx)
-                .GetWithParentAppsExperimental("StringWysiwygConfiguration")
+                .Get("StringWysiwygConfiguration")
                 .ToList();
 
             // 2026-10-30 2dm #JsonWriteToDo:
             var jsonSerializer = jsonSerializers.New();
             var result = entities
-                .Select(e => jsonSerializer.ToJson(e))
+                .Select(e => jsonSerializer.ToJson(e)!)
                 .ToList();
 
             return l.Return(result, $"{result.Count}");
@@ -181,5 +181,4 @@ public class EditLoadActivitySettingsHelper(
             return l.Return([], "error");
         }
     }
-        
 }

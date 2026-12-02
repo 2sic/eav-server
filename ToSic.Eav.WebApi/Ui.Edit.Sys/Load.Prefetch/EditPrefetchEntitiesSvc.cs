@@ -6,8 +6,8 @@ using static System.String;
 namespace ToSic.Eav.Ui.Edit.Sys.Load.Prefetch;
 
 [ShowApiWhenReleased(ShowApiMode.Never)]
-public class EditPrefetchEntitiesSvc(AppWorkQuick<WorkEntities> workEntities, IZoneCultureResolver cultureResolver, IUser user)
-    : ServiceBase("Api.EntPck", connect: [cultureResolver, workEntities, user])
+public class EditPrefetchEntitiesSvc(AppWorkQuick<WorkEntities> workEntities, AppWorkQuick<WorkEntitiesContent> workContent, IZoneCultureResolver cultureResolver, IUser user)
+    : ServiceBase("Api.EntPck", connect: [cultureResolver, workEntities, workContent, user])
 {
     /// <summary>
     /// Returns a list of entities, optionally filtered by contentType.
@@ -45,7 +45,7 @@ public class EditPrefetchEntitiesSvc(AppWorkQuick<WorkEntities> workEntities, IZ
                 // Get all the data which the current user may see (filtering drafts etc.)
                 ? [.. appEnts.MyOptions.Data.List]
                 // Get all content only, and maybe configuration
-                : [.. appEnts.OnlyContent(withConfiguration: user.IsSystemAdmin)]; // only super user should also get Configuration
+                : [.. workContent.New(appId, showDrafts: withDrafts).Get()]; // only super-user will also get Configuration
         }
 
         // optionally filter by IDs
@@ -53,7 +53,7 @@ public class EditPrefetchEntitiesSvc(AppWorkQuick<WorkEntities> workEntities, IZ
         {
             l.A($"filter by {items.Count} ids");
             var guids = items.Select(Guid.Parse);
-            list = list.Where(e => guids.Contains(e.EntityGuid)).ToList();
+            list = [.. list.Where(e => guids.Contains(e.EntityGuid))];
         }
         else
             l.A("won't filter by IDs");

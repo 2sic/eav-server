@@ -2,7 +2,9 @@
 
 partial class EntityWrapper: IEquatable<IEntityWrapper>, IEquatable<IMultiWrapper<IEntity>>
 {
-    public IEntity? RootContentsForEqualityCheck { get; private set; }
+    private IEntity? _rootContentsForEqualityCheck;
+
+    public IEntity? GetRootContentsForEqualityCheck() => _rootContentsForEqualityCheck;
 
     public static bool operator ==(EntityWrapper d1, IEntityWrapper d2) => MultiWrapperEquality.IsEqual(d1, d2);
 
