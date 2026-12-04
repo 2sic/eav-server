@@ -21,10 +21,18 @@ internal partial class ConvertEavLightForCode(ConvertEavLightForCode.Dependencie
 
     /// <inheritdoc />
     [WorkInProgressApi("Exact name not final yet")]
-    public int MaxItems { get => convShared.MaxItems; set => convShared.MaxItems = value; }
+    public int MaxItems
+    {
+        get => convShared.MaxItems;
+        set => convShared.MaxItems = value;
+    }
 
     /// <inheritdoc/>
-    public bool WithGuid { get => convShared.WithGuid; set => convShared.WithGuid = value; }
+    public bool WithGuid
+    {
+        get => convShared.WithGuid;
+        set => convShared.WithGuid = value;
+    }
     /// <inheritdoc/>
     public bool WithPublishing { get => convShared.WithPublishing; private set => convShared.WithPublishing = value; }
 

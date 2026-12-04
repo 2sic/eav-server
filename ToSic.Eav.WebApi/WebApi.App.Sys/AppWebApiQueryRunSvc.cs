@@ -44,14 +44,15 @@ public class AppWebApiQueryRunSvc(AppQueryODataHelper oDataHelper, Generator<ICo
         var streams = stream == DataSourceConstants.AllStreams ? null : stream;
         var streamNames = DataSourceConvertHelper.GetBestStreamNames(query, streams);
         var parameters = new Parameters(
-            //Context: context,
+            //Context: appInfo.AppCtx,
             AppReader: appInfo.AppCtx.AppReaderRequired,
             Lookups: appInfo.Lookups,
             Query: query,
             QueryName: queryName,
             Streams: streams,
             StreamNames: streamNames,
-            IncludeGuids: includeGuid ?? false,
+            // #DropWithEdit - add IsContentAdmin to the options if should include Guid
+            IncludeGuids: includeGuid ?? appInfo.AppCtx.Permissions.IsContentAdmin,
             OData: more?.Guids
         );
 
@@ -103,7 +104,7 @@ public class AppWebApiQueryRunSvc(AppQueryODataHelper oDataHelper, Generator<ICo
 
     public IDictionary<string, IEnumerable<EavLightEntity>> BuildQueryAndRun(Parameters parameters)
     {
-        var (/*context, #DropWithEdit */ _, lookups, query, _, streams, streamNames, includeGuid, guidList) = parameters;
+        var (/*context, #DropWithEdit*/  _, lookups, query, _, streams, streamNames, includeGuid, guidList) = parameters;
 
         var l = Log.Fn<IDictionary<string, IEnumerable<EavLightEntity>>>();
 
@@ -129,7 +130,9 @@ public class AppWebApiQueryRunSvc(AppQueryODataHelper oDataHelper, Generator<ICo
             ICollection<string> (pair) => pair.Value.Select.ToListOpt(),
             StringComparer.OrdinalIgnoreCase
         );
-        var dc = converter.PrepareDataConverter(systemQueryOptions, includeGuid/*, context.Permissions.IsContentAdmin #DropWithEdit*/);
+        // #DropWithEdit
+        //var dc = converter.PrepareDataConverter(systemQueryOptions, includeGuid, context.Permissions.IsContentAdmin);
+        var dc = converter.PrepareDataConverter(systemQueryOptions, includeGuid);
         var result = dc.Convert(query, streamNames, guidList, selectFields);
         return l.Return(result, "classic convert");
     }
