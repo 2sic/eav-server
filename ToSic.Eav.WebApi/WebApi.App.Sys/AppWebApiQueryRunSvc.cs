@@ -32,7 +32,7 @@ public class AppWebApiQueryRunSvc(AppQueryODataHelper oDataHelper, Generator<ICo
     /// <param name="stream">optional stream name(s)</param>
     /// <param name="includeGuid">Include the guid in the result</param>
     /// <returns></returns>
-    public IDictionary<string, IEnumerable<EavLightEntity>> RunQuery(AppCtxAndLookup appInfo, string queryName, QueryParametersDtoFromClient? more, string? stream = null, bool? includeGuid = false)
+    public IDictionary<string, IEnumerable<EavLightEntity>> RunQuery(AppCtxAndLookup appInfo, string queryName, QueryParametersDtoFromClient? more, string? stream = null, bool? includeGuid = null)
     {
         var l = Log.Fn<IDictionary<string, IEnumerable<EavLightEntity>>>($"'{queryName}', stream: '{stream}', inclGuid: {includeGuid}");
 
