@@ -29,7 +29,7 @@ internal class SavePermissionDataHelper(ILog parentLog): HelperBase(parentLog, "
                 if (useItemTypeName)
                     return itemTypeName!;
 
-                var entityFromRepo = allData.FindRepoId(item.EntityId)!;
+                var entityFromRepo = allData.TryGetByRepoId(item.EntityId)!;
                 //if (entityFromRepo == null)
                 //{
                 //    l.A($"Entity not found in repo: {item.EntityId}");

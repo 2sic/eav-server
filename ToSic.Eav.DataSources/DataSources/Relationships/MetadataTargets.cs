@@ -82,9 +82,9 @@ public class MetadataTargets(
             if (mdFor.TargetType == (int)TargetTypes.Entity)
             {
                 var foundEntity = (mdFor.KeyGuid != null)
-                    ? appState.List.GetOne(mdFor.KeyGuid.Value)
+                    ? appState.List.TryGetOne(mdFor.KeyGuid.Value)
                     : mdFor.KeyNumber != null
-                        ? appState.List.GetOne(mdFor.KeyNumber.Value)
+                        ? appState.List.TryGetOne(mdFor.KeyNumber.Value)
                         : null;
                 return foundEntity != null
                     ? [foundEntity]

@@ -36,7 +36,7 @@ public class WorkEntityPublish(LazySvc<IAppCacheUpdate> appsCache)
         var appWorkCtx = MyOptions;
 
         // 1. make sure we're publishing the draft, because the entityId might be the published one...
-        var contEntity = appWorkCtx.AppReader.List.FindRepoId(entityId);
+        var contEntity = appWorkCtx.AppReader.List.TryGetByRepoId(entityId);
         
         // Exit early
         if (contEntity == null)

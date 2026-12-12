@@ -42,7 +42,7 @@ public class QueryDefinitionService(
         var app = appReaders.Value.GetOrKeep(appReaderOrId);
         try
         {
-            var queryEntity = app.List.FindRepoId(entityId);
+            var queryEntity = app.List.TryGetByRepoId(entityId);
             return queryEntity?.Type.NameId == QueryDefinition.TypeName
                 ? l.Return(queryEntity)
                 : throw new ArgumentException(@"Entity is not an DataQuery Entity", nameof(entityId));

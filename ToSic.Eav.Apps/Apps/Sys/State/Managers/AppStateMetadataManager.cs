@@ -95,7 +95,7 @@ internal class AppMetadataManager(IAppIdentity appIdentity, ICacheExpiring cache
             : indexOfType[mdValue] = [];
 
         // in case it was already in this index, remove first
-        var found = list.GetOne(entity.EntityId);
+        var found = list.TryGetOne(entity.EntityId);
         if (found != null)
             list.Remove(found);
 

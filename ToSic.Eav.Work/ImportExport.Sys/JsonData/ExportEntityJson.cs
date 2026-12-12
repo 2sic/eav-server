@@ -15,7 +15,7 @@ public class ExportEntityJson(Generator<IJsonDataWriter> jsonSerializer)
     {
         var l = Log.Fn<FileResult>($"get fields id:{id}");
         SecurityHelpers.ThrowIfNotSiteAdmin(user, l);
-        var entity = MyOptions.AppReader.List.FindRepoId(id)
+        var entity = MyOptions.AppReader.List.TryGetByRepoId(id)
                      ?? throw new($"Can't find entity with id {id}");
         var serializer = jsonSerializer.New();
 

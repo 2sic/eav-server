@@ -49,7 +49,7 @@ public class JsonEntitySerialization(IJsonDataWriter jsonSerializer, IAppsAndZon
                 // maybe skip some
                 if (count++ < skip) continue;
 
-                var json = jsonSerializer.Serialize(app.List.FindRepoId(appEntity.EntityId) ?? throw new NullReferenceException($"Entity {appEntity.EntityId} not found, can't serialize"));
+                var json = jsonSerializer.Serialize(app.List.TryGetByRepoId(appEntity.EntityId) ?? throw new NullReferenceException($"Entity {appEntity.EntityId} not found, can't serialize"));
                 True(json.Length > 25, "should get a long json string");
 
                 // stop if we ran enough tests

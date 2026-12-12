@@ -48,7 +48,7 @@ public class JsonCtSerialization(ITestOutputHelper output, JsonTestHelpers jsonT
     internal static string GetJsonOfContentTypeOfItem(int eId, (IAppReader Reader, IJsonDataWriter Serializer) tuple)
     {
         var (appReader, ser) = tuple;
-        var x = appReader.List.GetOne(eId);
+        var x = appReader.List.TryGetOne(eId);
         var xmlEnt = ser.Serialize(x.Type);
         return xmlEnt;
     }

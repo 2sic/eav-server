@@ -48,7 +48,7 @@ public class BenchmarkLazyFastAccessGetInt
     {
         var runTimer = Stopwatch.StartNew();
         var foundCount = Ids
-            .Select(id => List.GetOne(id))
+            .Select(id => List.TryGetOne(id))
             .Count(found => found != null);
 
         runTimer.Stop();

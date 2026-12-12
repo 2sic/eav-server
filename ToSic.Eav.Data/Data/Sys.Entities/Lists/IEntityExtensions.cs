@@ -26,13 +26,22 @@ public static class IEntityExtensions
     /// <param name="id"></param>
     /// <returns></returns>
     [ShowApiWhenReleased(ShowApiMode.Never)]
-    public static IEntity? FindRepoId(this IEnumerable<IEntity> list, int id)
+    public static IEntity GetByRepoId(this IEnumerable<IEntity> list, int id)
+        => TryGetByRepoId(list, id) ?? throw new ArgumentOutOfRangeException(nameof(id), $"Entity with repo ID {id} not found.");
+    /// <summary>
+    /// Get an entity based on the repo-id - mainly used for internal APIs and saving/versioning
+    /// </summary>
+    /// <param name="list"></param>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    [ShowApiWhenReleased(ShowApiMode.Never)]
+    public static IEntity? TryGetByRepoId(this IEnumerable<IEntity> list, int id)
     {
 #if DEBUG
         _countOneRepo++;
 #endif
         return SysPerfSettings.CacheListAutoIndex && list is ImmutableSmartList fastList
-            ? fastList.Fast.GetRepo(id)
+            ? fastList.Fast.TryGetByRepoId(id)
             : list.FirstOrDefault(e => e.RepositoryId == id);
     }
 

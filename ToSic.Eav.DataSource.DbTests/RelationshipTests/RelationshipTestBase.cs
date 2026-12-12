@@ -96,7 +96,7 @@ public class RelationshipTestBase(DataSourcesTstBuilder dsSvc, DataAssembler dat
         // micro tests to ensure we have the right app etc.
         True(appDs.ListTac().Count() > 20, "appDs.List.Count() > 20");
 
-        var item731 = appDs.ListTac().FindRepoId(731);
+        var item731 = appDs.ListTac().TryGetByRepoId(731);
         NotNull(item731);//, "expecting item 731");
         var title = item731.GetBestTitle();
         Equal("2sic", title);//, "item 731 should have title '2sic'");

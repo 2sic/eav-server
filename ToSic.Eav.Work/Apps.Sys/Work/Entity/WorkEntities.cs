@@ -22,14 +22,14 @@ public class WorkEntities(LazySvc<IDataSourcesService> dataSourceFactory)
     /// Get this item or return null if not found
     /// </summary>
     public IEntity? Get(int entityId)
-        => MyOptions.AppReader.List.FindRepoId(entityId);
+        => MyOptions.AppReader.List.TryGetByRepoId(entityId);
 
     /// <summary>
     /// Get this item or return null if not found
     /// </summary>
     /// <returns></returns>
     public IEntity? Get(Guid entityGuid)
-        => MyOptions.AppReader.List.GetOne(entityGuid);
+        => MyOptions.AppReader.List.TryGetOne(entityGuid);
 
 
     public IEnumerable<IEntity> Get(string contentTypeName)

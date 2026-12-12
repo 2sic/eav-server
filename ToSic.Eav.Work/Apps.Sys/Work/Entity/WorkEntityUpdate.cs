@@ -18,7 +18,7 @@ public class WorkEntityUpdate(
     /// <param name="values"></param>
     /// <param name="publishing">Optionally specify that it should be a draft change</param>
     public void UpdateParts(int id, Dictionary<string, object> values, EntitySavePublishing publishing) =>
-        Log.Do($"id:{id}", () => UpdatePartsFromValues(MyOptions.AppReader.List.FindRepoId(id)!, values!, publishing));
+        Log.Do($"id:{id}", () => UpdatePartsFromValues(MyOptions.AppReader.List.TryGetByRepoId(id)!, values!, publishing));
 
     /// <summary>
     /// Update an entity
@@ -27,7 +27,7 @@ public class WorkEntityUpdate(
     /// <param name="partialEntity"></param>
     /// <param name="publishing">specify that it should be a draft change</param>
     public void UpdateParts(int id, IEntity partialEntity, EntitySavePublishing publishing) =>
-        Log.Do($"id:{id}", () => UpdatePartFromEntity(MyOptions.AppReader.List.FindRepoId(id)!, partialEntity, publishing));
+        Log.Do($"id:{id}", () => UpdatePartFromEntity(MyOptions.AppReader.List.TryGetByRepoId(id)!, partialEntity, publishing));
 
 
     /// <summary>

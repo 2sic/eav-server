@@ -37,7 +37,7 @@ public class WorkEntitySave(
     public void Import(List<IEntity> newEntities)
     {
         var appStateList = MyOptions.AppReader.List;
-        foreach (var e in newEntities.Where(e => appStateList.GetOne(e.EntityGuid) != null))
+        foreach (var e in newEntities.Where(e => appStateList.TryGetOne(e.EntityGuid) != null))
             throw new ArgumentException($"Can't import this item - an item with the same guid {e.EntityGuid} already exists");
 
         var saveOptions = SaveOptions();

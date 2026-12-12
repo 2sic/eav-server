@@ -20,34 +20,66 @@ public static partial class EntityListExtensions
 #endif
 
     /// <summary>
-    /// Get an entity with an entity-id - or null if not found
+    /// Get an entity with an entity-id - or exception if not found
     /// </summary>
+    /// <remarks>
+    /// Changed in v23, kind of **breaking** but rarely used.
+    /// Previously return `null` if not found, now throws an exception.
+    /// Use `TryGetOne` if you want the old behavior.
+    /// </remarks>
     /// <param name="list"></param>
     /// <param name="id"></param>
     /// <returns></returns>
-    public static IEntity? GetOne(this IEnumerable<IEntity> list, int id)
+    /// <exception cref="ArgumentOutOfRangeException"></exception>
+    public static IEntity GetOne(this IEnumerable<IEntity> list, int id)
+        => list.TryGetOne(id) ?? throw new ArgumentOutOfRangeException(nameof(id), $"Entity with ID {id} not found.");
+
+    /// <summary>
+    /// Get an entity with an entity-id - or null if not found
+    /// </summary>
+    /// Added in v23 for consistent naming.
+    /// <param name="list"></param>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    public static IEntity? TryGetOne(this IEnumerable<IEntity> list, int id)
     {
 #if DEBUG
         _countOneId++;
 #endif
         return SysPerfSettings.CacheListAutoIndex && list is ImmutableSmartList fastList
-            ? fastList.Fast.Get(id)
+            ? fastList.Fast.TryGet(id)
             : list.FirstOrDefault(e => e.EntityId == id);
     }
 
     /// <summary>
-    /// get an entity based on the guid - or null if not found
+    /// get an entity based on the guid - or exception if not found
     /// </summary>
+    /// <remarks>
+    /// Changed in v23, kind of **breaking** but rarely used.
+    /// Previously return `null` if not found, now throws an exception.
+    /// Use `TryGetOne` if you want the old behavior.
+    /// </remarks>
     /// <param name="list"></param>
     /// <param name="guid"></param>
     /// <returns></returns>
-    public static IEntity? GetOne(this IEnumerable<IEntity> list, Guid guid)
+    /// <exception cref="ArgumentOutOfRangeException"></exception>
+    public static IEntity GetOne(this IEnumerable<IEntity> list, Guid guid)
+        => list.TryGetOne(guid) ?? throw new ArgumentOutOfRangeException(nameof(guid), $"Entity with GUID {guid} not found.");
+
+    /// <summary>
+    /// get an entity based on the guid - or null if not found
+    /// </summary>
+    /// Added in v23 for consistent naming.
+    /// <param name="list"></param>
+    /// <param name="guid"></param>
+    /// <returns></returns>
+    public static IEntity? TryGetOne(this IEnumerable<IEntity> list, Guid guid)
     {
 #if DEBUG
         _countOneGuid++;
 #endif
         return SysPerfSettings.CacheListAutoIndex && list is ImmutableSmartList fastList
-            ? fastList.Fast.Get(guid)
+            ? fastList.Fast.TryGet(guid)
             : list.FirstOrDefault(e => e.EntityGuid == guid);
     }
 
@@ -65,7 +97,7 @@ public static partial class EntityListExtensions
         _countOneHas++;
 #endif
         return SysPerfSettings.CacheListAutoIndex && list is ImmutableSmartList fastList
-            ? fastList.Fast.Has(id)
+            ? fastList.Fast.Contains(id)
             : list.Any(e => e.EntityId == id || e.RepositoryId == id);
     }
 }

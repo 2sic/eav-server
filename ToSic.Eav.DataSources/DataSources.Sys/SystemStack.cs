@@ -98,7 +98,7 @@ public class SystemStack: CustomDataSource
         if (!Guid.TryParse(View, out var viewGuid))
             return null;
 
-        var view = appState.List.GetOne(viewGuid)
+        var view = appState.List.TryGetOne(viewGuid)
                    ?? throw new($"Tried to get view but not found. Guid was {viewGuid}");
 
         return view.Children(stackName).FirstOrDefault();

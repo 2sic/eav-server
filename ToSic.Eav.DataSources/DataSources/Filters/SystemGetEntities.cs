@@ -57,7 +57,7 @@ public class SystemGetEntities : DataSourceBase
             return l.ReturnAsError(Error.TryGetInFailed());
 
         var result = entityIds
-            .Select(eid => appReader.List.GetOne(eid)!)
+            .Select(eid => appReader.List.TryGetOne(eid)!)
             .Where(e => e != null!)
             .ToImmutableOpt();
 

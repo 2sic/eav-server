@@ -170,7 +170,7 @@ public class RecommendedMetadataService(LazySvc<MetadataRequirementsService> req
                         if (targetName == "*") return true;
                         // Test if the current item (targetKey) is the expected type
                         if (!Guid.TryParse(targetKey, out var guidKey)) return false;
-                        var currentEntity = AppReader.List.GetOne(guidKey);
+                        var currentEntity = AppReader.List.TryGetOne(guidKey);
                         return currentEntity?.Type?.Is(targetName) ?? false;
                     // App and ContentType don't need extra conditions / specifiers
                     case (int)TargetTypes.ContentType:
@@ -227,7 +227,7 @@ public class RecommendedMetadataService(LazySvc<MetadataRequirementsService> req
             case TargetTypes.Entity:
                 if (!Guid.TryParse(key, out var guidKey))
                     return l.ReturnNull("entity not guid");
-                var entity = AppReader.List.GetOne(guidKey);
+                var entity = AppReader.List.TryGetOne(guidKey);
                 if (entity == null)
                     return l.ReturnNull("entity not found");
                 var onEntity = GetMetadataExpectedDecorators(entity.Metadata, TargetTypes.Entity, "attached to Entity", PrioMax)
