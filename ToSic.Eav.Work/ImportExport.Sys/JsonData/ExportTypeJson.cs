@@ -9,9 +9,9 @@ public class ExportTypeJson(Generator<IJsonDataWriter> jsonSerializer)
     : ServiceWithSetup<IAppDataContext>("Api.EaCtEx", connect: [jsonSerializer])
 {
 
-    public FileResult DownloadTypeAsJson(IUser user, string name)
+    public ResponseResult DownloadTypeAsJson(IUser user, string name)
     {
-        var l = Log.Fn<FileResult>($"get fields type:{name}");
+        var l = Log.Fn<ResponseResult>($"get fields type:{name}");
         SecurityHelpers.ThrowIfNotSiteAdmin(user, l);
         var type = MyOptions.AppReader.GetContentType(name);
         var serializer = jsonSerializer.New();
@@ -23,11 +23,12 @@ public class ExportTypeJson(Generator<IJsonDataWriter> jsonSerializer)
             CtIncludeInherited = false,
             CtAttributeIncludeInheritedMetadata = false
         });
-        return l.ReturnAsOk(new()
+        var file = new FileResult
         {
             FileName = fileName,
             ContentType = MimeTypeConstants.Json,
             FileBytes = System.Text.Encoding.UTF8.GetBytes(typeJson)
-        });
+        };
+        return l.ReturnAsOk(ResponseResult.FromFile(file));
     }
 }

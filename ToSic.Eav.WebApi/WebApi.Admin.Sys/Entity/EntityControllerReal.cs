@@ -42,12 +42,12 @@ public class EntityControllerReal(
 
 
     /// <inheritdoc/>
-    public FileResult Json(int appId, int id, string prefix, bool withMetadata)
+    public ResponseResult Json(int appId, int id, string prefix, bool withMetadata)
         => exportEntityJson.New(appId).DownloadEntityAsJson(user.Value, id, prefix, withMetadata);
 
 
     /// <inheritdoc/>
-    public FileResult Download(
+    public ResponseResult Download(
         int appId,
         string language,
         string defaultLanguage,
@@ -55,8 +55,8 @@ public class EntityControllerReal(
         ExportSelection recordExport,
         ExportResourceReferenceMode resourcesReferences,
         ExportLanguageResolution languageReferences, 
-        string? selectedIds = null) =>
-        exportDataXml.New(appId)
+        string? selectedIds = null)
+        => exportDataXml.New(appId)
             .ExportContent(
                 user.Value,
                 language, defaultLanguage, contentType,

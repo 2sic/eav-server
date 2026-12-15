@@ -64,9 +64,9 @@ public class ExportContent(
     }
 
 
-    public FileResult Export(int zoneId, int appId, string contentTypeIdsString, string entityIdsString, string templateIdsString)
+    public ResponseResult Export(int zoneId, int appId, string contentTypeIdsString, string entityIdsString, string templateIdsString)
     {
-        var l = Log.Fn<FileResult>($"export content z#{zoneId}, a#{appId}, ids:{entityIdsString}, templId:{templateIdsString}");
+        var l = Log.Fn<ResponseResult>($"export content z#{zoneId}, a#{appId}, ids:{entityIdsString}, templId:{templateIdsString}");
 
         var specs = new AppExportSpecs(zoneId, appId);
         var currentApp = impExpHelpers.New().GetReaderAfterZoneSwitchPermissionCheck(specs);
@@ -77,7 +77,12 @@ public class ExportContent(
             entityIdsString?.Split(';') ?? []
         )).GenerateNiceXml();
 
-        var result = new FileResult() { FileBytes = System.Text.Encoding.UTF8.GetBytes(fileXml), FileName = fileName, ContentType = "text/xml" };
-        return l.Return(result);
+        var file = new FileResult
+        {
+            FileName = fileName,
+            ContentType = MimeTypeConstants.Xml,
+            FileBytes = System.Text.Encoding.UTF8.GetBytes(fileXml)
+        };
+        return l.ReturnAsOk(ResponseResult.FromFile(file));
     }
 }
