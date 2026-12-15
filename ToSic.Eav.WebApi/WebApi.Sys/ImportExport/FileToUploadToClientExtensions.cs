@@ -25,7 +25,7 @@ public static class FileToUploadToClientExtensions
     }
 #else
     public static THttpResponseType ToHttpResponse(this FileResult file) =>
-        new Microsoft.AspNetCore.Mvc.FileContentResult(file.FileBytes, MimeTypeConstants.FallbackType)
+        new Microsoft.AspNetCore.Mvc.FileContentResult(file.FileBytes, file.ContentType)
         {
             FileDownloadName = file.FileName
         };
