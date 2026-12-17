@@ -36,7 +36,6 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" /><!-- required by Microsoft.EntityFrameworkCore.SqlServer in Oqtane.Server.csproj -->
   </ItemGroup>
 
   <ItemGroup>
