@@ -23,8 +23,8 @@
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" Version="0.15.0" />
     <PackageReference Include="BenchmarkDotNet.Annotations" Version="0.15.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.9" /><!-- from ToSic.Sxc.Oqt.Server.csproj -->
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" /><!-- from ToSic.Sxc.Oqt.Server.csproj -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <PackageReference Include="NETStandard.Library" Version="2.0.3" />
     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
   </ItemGroup>
