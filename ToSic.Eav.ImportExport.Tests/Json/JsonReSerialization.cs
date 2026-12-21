@@ -26,7 +26,7 @@ public class JsonReSerialization(IJsonDataWriter jsonSerializer, IAppsAndZonesLo
     private void Test_DoubleExportEntity(int appId, int eid, (IAppReader Reader, IJsonDataWriter Serializer)? tuple = null)
     {
         tuple ??= jsonTestHelpers.ReaderAndSerializerOfApp(appId);
-        var json = tuple.Value.Serializer.Serialize(tuple.Value.Reader.List.FindRepoId(eid) ?? throw new NullReferenceException($"Entity {eid} not found, can't serialize"));
+        var json = tuple.Value.Serializer.Serialize(tuple.Value.Reader.List.TryGetByRepoId(eid) ?? throw new NullReferenceException($"Entity {eid} not found, can't serialize"));
 
         var deser = jsonTestHelpers.JsonReaderOfApp(appId);
         var ent = deser.Deserialize(json);

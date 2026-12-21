@@ -1,6 +1,10 @@
 ﻿using ToSic.Eav.Persistence.Efc.Sys;
 
 using System.Linq.Expressions;
+#if !NETFRAMEWORK
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
+#endif
 
 namespace ToSic.Eav.Repository.Efc.Sys.DbEntities;
 
@@ -138,12 +142,20 @@ partial class DbEntity
         //=> EntityQuery
         => dbStore.SqlDb.TsDynDataEntities
             .AsNoTrackingOptional(dbStore.Features, preferUntracked)
-            // 2026-08-03 stv commented because of bug in MySql.EntityFrameworkCore 10.0.9 (Connector/NET 26.7.0): https://bugs.mysql.com/bug.php?id=121029
-            //.Where(e =>
-            //    // commented because of https://github.com/npgsql/efcore.pg/issues/3461, we can go back with net10.0
-            //    // entityGuids.Contains(e.EntityGuid)
-            //    Enumerable.Contains(entityGuids, e.EntityGuid))
-            .Where(EntityGuidIsOneOf(entityGuids))
+            // TODO: Remove this MySQL workaround once 2sxc requires Oqtane 10.3.0+ in both the
+            // project references and the install package. Oqtane supplies the provider at runtime.
+            // Oqtane 10.2.x ships MySql.EntityFrameworkCore 10.0.7 or 10.0.9, which can throw
+            // NullReferenceException when translating Contains with a Guid[] parameter.
+            // Oqtane 10.3.0 ships 10.0.12 (Connector/NET 26.10.0), which fixes MySQL bug #121029.
+            // https://bugs.mysql.com/bug.php?id=121029
+            //
+            // Keep the workaround MySQL-only. On DNN, EF Core 2.1 nests one OR per target GUID.
+            // The optimized Razor tutorial import hit SQL Server error 191 with over 1,000 targets.
+            // After the upgrade, use the Enumerable.Contains branch for all providers, delete
+            // EntityGuidIsOneOf and its using, and retest empty and large GUID sets on MySQL and SQL Server.
+            .Where(NeedsMySqlGuidWorkaround()
+                ? EntityGuidIsOneOf(entityGuids)
+                : e => Enumerable.Contains(entityGuids, e.EntityGuid))
             .Where(e =>
                         e.TransDeletedId == null
                         && e.ContentTypeNavigation.TransDeletedId == null
@@ -152,15 +164,26 @@ partial class DbEntity
                         && Enumerable.Contains(dbStore.AppIds, e.AppId)
             );
 
-    // MySql.EntityFrameworkCore 10.0.9 (Connector/NET 26.7.0) cannot bind Guid[] collection parameters: https://bugs.mysql.com/bug.php?id=121029
-    // so we need to build the expression manually
+    private bool NeedsMySqlGuidWorkaround()
+    {
+#if NETFRAMEWORK
+        return false;
+#else
+        var provider = dbStore.SqlDb.GetService<IDatabaseProvider>();
+        // The provider reports its NuGet version with a Connector/NET suffix, e.g. 10.0.9.0+MySQL26.7.0.
+        return provider.Name == "MySql.EntityFrameworkCore"
+            && Version.TryParse(provider.Version?.Split('+', '-')[0], out var version)
+            && version < new Version(10, 0, 12);
+#endif
+    }
+
     private static Expression<Func<TsDynDataEntity, bool>> EntityGuidIsOneOf(Guid[] entityGuids)
     {
         var entity = Expression.Parameter(typeof(TsDynDataEntity), "entity");
         var entityGuid = Expression.Property(entity, nameof(TsDynDataEntity.EntityGuid));
-        Expression filter = Expression.Constant(false);
-        foreach (var guid in entityGuids)
-            filter = Expression.OrElse(filter, Expression.Equal(entityGuid, Expression.Constant(guid)));
+        // Use an inline collection so older MySQL providers can translate IN without binding a Guid[] parameter.
+        var filter = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)],
+            Expression.Constant(entityGuids), entityGuid);
         return Expression.Lambda<Func<TsDynDataEntity, bool>>(filter, entity);
     }
 

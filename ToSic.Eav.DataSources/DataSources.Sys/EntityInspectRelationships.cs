@@ -59,7 +59,7 @@ public sealed class EntityInspectRelationships : CustomDataSource
             return l.Return([], "no id provided, []");
 
         // Check if Entity found
-        var entity = appReaders.Get(this.PureIdentity()).List.GetOne(id);
+        var entity = appReaders.Get(this.PureIdentity()).List.TryGetOne(id);
         if (entity == null)
             return l.Return([], $"no entity with id {id} found, []");
 

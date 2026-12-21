@@ -32,7 +32,7 @@ public class JsonTestHelpers(EavDbContext dbContext, EfcAppLoaderService loader,
     {
         var appReader = Loader.AppStateReaderRawTac(appId);
         var exBuilder = ser ?? JsonWriterOfApp(appId);
-        var xmlEnt = exBuilder.Serialize(appReader.List.FindRepoId(eId) ?? throw new NullReferenceException($"Entity {eId} not found, can't serialize"));
+        var xmlEnt = exBuilder.Serialize(appReader.List.TryGetByRepoId(eId) ?? throw new NullReferenceException($"Entity {eId} not found, can't serialize"));
         return xmlEnt;
     }
 

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using ToSic.Eav.Apps;
+using ToSic.Eav.Context;
 using ToSic.Eav.Context.Sys.ZoneCulture;
 using ToSic.Eav.Data.ContentTypes.Fields;
 using ToSic.Eav.Data.EntityDecorators.Sys;
@@ -16,8 +17,9 @@ public partial class ConvertEntityToEavLight(
     LazySvc<IAppReaderFactory> appReaders,
     IValueConverter valueConverter,
     IZoneCultureResolver zoneCultureResolver,
+    IContextOfSiteService ctxOfSite,
     IEnumerable<IConvertEntityToEavLightExtraProcessor> extraProcessors)
-    : ServiceBase("Cnv.E2ELight", connect: [appReaders, valueConverter, zoneCultureResolver]), IConvert<IEntity, EavLightEntity>
+    : ServiceBase("Cnv.E2ELight", connect: [appReaders, valueConverter, zoneCultureResolver, ctxOfSite]), IConvert<IEntity, EavLightEntity>
 {
     #region Constants
 
@@ -68,7 +70,7 @@ public partial class ConvertEntityToEavLight(
     public int MaxItems { get; set; } = 0;
 
     /// <inheritdoc/>
-    public bool WithGuid { get; set; }
+    public bool WithGuid { get; set; } = ctxOfSite.Context.Permissions.IsContentAdmin; // fix #DropWithEdit, as it initializes WithGuid as true
 
     /// <inheritdoc/>
     public bool WithPublishing { get; set; }
@@ -88,7 +90,7 @@ public partial class ConvertEntityToEavLight(
     /// </summary>
     [PrivateApi("Actually Internal!")]
     [field: AllowNull, MaybeNull]
-    ConvertToJsonBasicLightSubEntities SubConverter => field ??= new(Languages);
+    private ConvertToJsonBasicLightSubEntities SubConverter => field ??= new(Languages);
 
     /// <summary>
     /// Convert an entity into a lightweight dictionary, ready to serialize

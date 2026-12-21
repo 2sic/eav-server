@@ -23,8 +23,9 @@ public class AppPartsControllerReal(
 
 
     /// <inheritdoc cref="IAppPartsController.Export" />
-    public FileResult Export(int zoneId, int appId, string contentTypeIdsString, string entityIdsString, string templateIdsString)
-        => exportContent.Value.Export(zoneId: zoneId, appId: appId, contentTypeIdsString: contentTypeIdsString, entityIdsString: entityIdsString, templateIdsString: templateIdsString);
+    public ResponseResult Export(int zoneId, int appId, string contentTypeIdsString, string entityIdsString, string templateIdsString)
+        => exportContent.Value.Export(zoneId, appId, contentTypeIdsString,
+            entityIdsString, templateIdsString);
 
 
     /// <summary>

@@ -22,7 +22,7 @@ public class XmlSerializationTests(XmlSerializer xmlSerializer, IAppsAndZonesLoa
             .Zone(test.ZoneId).LanguagesActive
             .ToDictionary(l => l.EnvironmentKey.ToLowerInvariant(), l => l.Id);
         var exBuilder = xmlSerializer.Init(languageMap/*, appReader*/);
-        var xmlEnt = exBuilder.Serialize(appReader.List.FindRepoId(test.TestItemToSerialize) ?? throw new NullReferenceException($"Entity {test.TestItemToSerialize} not found, can't serialize"));
+        var xmlEnt = exBuilder.Serialize(appReader.List.TryGetByRepoId(test.TestItemToSerialize) ?? throw new NullReferenceException($"Entity {test.TestItemToSerialize} not found, can't serialize"));
         True(xmlEnt.Length > 200, "should get a long xml string");
         output.WriteLine(xmlEnt);
         //Assert.Equal(xmlstring, xmlEnt, "xml strings should be identical");
@@ -51,7 +51,7 @@ public class XmlSerializationTests(XmlSerializer xmlSerializer, IAppsAndZonesLoa
 
                 //var xml = xmlbuilder.XmlEntity(appEntity.EntityId);
                 //var xmlstring = xml.ToString();
-                var xmlEnt = exBuilder.Serialize(appReader.List.FindRepoId(appEntity.EntityId) ?? throw new NullReferenceException($"Entity {appEntity.EntityId} not found, can't serialize"));
+                var xmlEnt = exBuilder.Serialize(appReader.List.TryGetByRepoId(appEntity.EntityId) ?? throw new NullReferenceException($"Entity {appEntity.EntityId} not found, can't serialize"));
                 //Assert.Equal(xmlstring, xmlEnt,
                 //    $"xml of item {count} strings should be identical - but was not on xmlEnt {appEntity.EntityId}");
 

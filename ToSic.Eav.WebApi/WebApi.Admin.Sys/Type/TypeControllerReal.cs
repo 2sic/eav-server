@@ -61,7 +61,7 @@ public class TypeControllerReal(
     /// <summary>
     /// Used to be GET ContentExport/DownloadTypeAsJson
     /// </summary>
-    public FileResult Json(int appId, string name)
+    public ResponseResult Json(int appId, string name)
         => exportTypeJson.New(appId).DownloadTypeAsJson(userLazy.Value, name);
 
     /// <summary>
@@ -104,6 +104,6 @@ public class TypeControllerReal(
     /// <summary>
     /// Used to be GET ContentExport/DownloadTypeAsJson
     /// </summary>
-    public FileResult JsonBundleExport(int appId, Guid exportConfiguration, int indentation)
+    public ResponseResult JsonBundleExport(int appId, Guid exportConfiguration, int indentation)
         => exportBundleFile.New(appId).JsonBundleExport(userLazy.Value, exportConfiguration, indentation);
 }

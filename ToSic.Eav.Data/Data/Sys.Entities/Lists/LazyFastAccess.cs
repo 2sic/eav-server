@@ -4,9 +4,9 @@ using System.Collections.Immutable;
 namespace ToSic.Eav.Data.Sys.Entities;
 
 [ShowApiWhenReleased(ShowApiMode.Never)]
-public class LazyFastAccess(IImmutableList<IEntity> list)
+internal class LazyFastAccess(IImmutableList<IEntity> list)
 {
-    public IEntity? Get(int id)
+    public IEntity? TryGet(int id)
     {
 #if DEBUG
         IEntityExtensions.CountOneIdOpt++;
@@ -20,7 +20,7 @@ public class LazyFastAccess(IImmutableList<IEntity> list)
         _byInt.TryAdd(id, result);
         return result;
     }
-    public IEntity? GetRepo(int id)
+    public IEntity? TryGetByRepoId(int id)
     {
 #if DEBUG
         IEntityExtensions.CountOneRepoOpt++;
@@ -34,20 +34,20 @@ public class LazyFastAccess(IImmutableList<IEntity> list)
         return result;
     }
 
-    public bool Has(int id)
+    public bool Contains(int id)
     {
 #if DEBUG
         IEntityExtensions.CountOneHasOpt++;
 #endif
         if (_has.TryGetValue(id, out var result))
             return result;
-        var found = Get(id) ?? GetRepo(id);
+        var found = TryGet(id) ?? TryGetByRepoId(id);
         var status = found != null;
         _has.TryAdd(id, status);
         return status;
     }
 
-    public IEntity? Get(Guid id)
+    public IEntity? TryGet(Guid id)
     {
 #if DEBUG
         IEntityExtensions.CountOneGuidOpt++;

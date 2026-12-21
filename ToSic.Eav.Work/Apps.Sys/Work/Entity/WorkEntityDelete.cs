@@ -99,7 +99,7 @@ public class WorkEntityDelete(Generator<IAppStateBuilder> stateBuilder)
         var parentRef = DbVersioning.ParentRefForApp(MyOptions.AppId);
 
         var items = entityIds
-            .Select(id => (Id: id, Entity: MyOptions.AppReader.List.FindRepoId(id)))
+            .Select(id => (Id: id, Entity: MyOptions.AppReader.List.TryGetByRepoId(id)))
             .Where(x => x.Entity != null)
             .Select(x => (
                 Entity: x.Entity!,
@@ -123,7 +123,7 @@ public class WorkEntityDelete(Generator<IAppStateBuilder> stateBuilder)
 
     private void CollectMetaDataIdsRecursively(int id, ref List<int> metaDataIds)
     {
-        var childrenMetaDataIds = MyOptions.AppReader.List.FindRepoId(id)!
+        var childrenMetaDataIds = MyOptions.AppReader.List.TryGetByRepoId(id)!
             .Metadata
             .Select(md => md.EntityId)
             .ToList();
@@ -159,7 +159,7 @@ public class WorkEntityDelete(Generator<IAppStateBuilder> stateBuilder)
     {
         foreach (var id in ids)
         {
-            var found = MyOptions.AppReader.List.FindRepoId(id)!;
+            var found = MyOptions.AppReader.List.TryGetByRepoId(id)!;
             if (contentType != null && found.Type.Name != contentType && found.Type.NameId != contentType)
                 throw new KeyNotFoundException($"Can't find {id}of type '{contentType}', will not delete.");
         }

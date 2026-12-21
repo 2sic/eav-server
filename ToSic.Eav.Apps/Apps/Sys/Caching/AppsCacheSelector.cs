@@ -17,11 +17,16 @@ public class AppsCacheSelector(ISysFeaturesService featuresService, Generator<IA
         ??= appsCache.New(GetPreferredKey());
 
     /// <summary>
-    /// TODO: change this to use the key as provided by the featuresService
+    /// An enabled web farm cache requires its matching keyed service.
     /// </summary>
-    /// <returns></returns>
     private string GetPreferredKey()
     {
+        if (featuresService.IsEnabled(BuiltInFeatures.WebFarmCacheDebug))
+            return BuiltInFeatures.WebFarmCacheDebug.NameId;
+
+        if (featuresService.IsEnabled(BuiltInFeatures.WebFarmCache))
+            return BuiltInFeatures.WebFarmCache.NameId;
+
         return PreferredKey;
     }
 

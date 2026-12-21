@@ -50,8 +50,8 @@ public class AppControllerReal(
         return l.ReturnTrue("ok");
     }
 
-    public FileResult Export(AppExportSpecs specs)
-        => exportAppLazy.Value.Export(specs, () => PathCaseReferences(specs.AppId));
+    public ResponseResult Export(AppExportSpecs specs)
+        => ResponseResult.FromFile(exportAppLazy.Value.Export(specs, () => PathCaseReferences(specs.AppId)));
 
     public PathCasePreflightResult PathCasePreflight(int zoneId, int appId)
         => exportAppLazy.Value.PathCasePreflight(new(zoneId, appId), () => PathCaseReferences(appId));

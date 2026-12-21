@@ -226,9 +226,9 @@ public class EntityPicker(
             IEntity? found = null;
             // check if id is int or guid
             if (Guid.TryParse(id, out var guid))
-                found = list.GetOne(guid);
+                found = list.TryGetOne(guid);
             else if (int.TryParse(id, out var intId))
-                found = list.GetOne(intId);
+                found = list.TryGetOne(intId);
             if (found != null)
                 result.Add(found);
         }

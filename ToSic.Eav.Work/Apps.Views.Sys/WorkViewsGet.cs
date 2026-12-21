@@ -26,15 +26,15 @@ public class WorkViewsGet(AppDataChain<WorkEntities> appEntities, IZoneCultureRe
 
 
     public IView Get(int templateId)
-        => ViewOfEntity(ViewEntities.GetOne(templateId), templateId, withServices: true);
+        => ViewOfEntity(ViewEntities.TryGetOne(templateId), templateId, withServices: true);
 
     public IView Get(Guid guid)
-        => ViewOfEntity(ViewEntities.GetOne(guid), guid, withServices: true);
+        => ViewOfEntity(ViewEntities.TryGetOne(guid), guid, withServices: true);
 
     public IView ViewOfEntity(IEntity? templateEntity, object templateId, bool withServices = true,
         bool isReplacement = false)
         => templateEntity == null
-            ? throw new("The template with id '" + templateId + "' does not exist.")
+            ? throw new($"The template with id '{templateId}' does not exist.")
             : new View { IsReplaced = isReplacement }
                 .Setup(new(templateEntity, [cultureResolver.CurrentCultureCode]));
 

@@ -82,10 +82,10 @@ public class UniqueValueValidation(
     private IEntity? TryFindCurrentEntity(IAppReader appReader)
     {
         if (Guid.TryParse(CurrentEntityGuid, out var entityGuid))
-            return appReader.List.GetOne(entityGuid);
+            return appReader.List.TryGetOne(entityGuid);
 
         return int.TryParse(CurrentEntityId, out var entityId)
-            ? appReader.List.GetOne(entityId)
+            ? appReader.List.TryGetOne(entityId)
             : null;
     }
 

@@ -205,7 +205,7 @@ public class XmlExporter(XmlSerializer xmlSerializer, IAppsCatalog appsCatalog, 
             var id = int.Parse(entityId);
 
             // Get the entity and ContentType from ContentContext and Add it to ContentItems
-            var entity = AppReader.List.FindRepoId(id)
+            var entity = AppReader.List.TryGetByRepoId(id)
                 ?? throw new NullReferenceException($"Tried to find entity {entityId} and it should really exist, but can't find it.");
             var entityXElement = GetEntityXElement(entity.EntityId, entity.Type.NameId);
             entities.Add(entityXElement);
@@ -282,7 +282,7 @@ public class XmlExporter(XmlSerializer xmlSerializer, IAppsCatalog appsCatalog, 
         XElement entityXElement;
         try
         {
-            var entity = AppReader.List.FindRepoId(entityId) ?? throw new NullReferenceException($"Entity {entityId} not found, can't serialize");
+            var entity = AppReader.List.TryGetByRepoId(entityId) ?? throw new NullReferenceException($"Entity {entityId} not found, can't serialize");
             entityXElement = Serializer.ToXml(entity);
         }
         catch (Exception ex)

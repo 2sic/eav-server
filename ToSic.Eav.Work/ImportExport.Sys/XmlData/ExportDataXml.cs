@@ -11,7 +11,7 @@ namespace ToSic.Eav.ImportExport.Sys.XmlData;
 public class ExportDataXml(IAppsCatalog appsCatalog, Generator<ExportListXml> exportListXmlGenerator)
     : ServiceWithSetup<IAppDataContext>("Api.EaCtEx", connect: [exportListXmlGenerator, appsCatalog])
 {
-    public FileResult ExportContent(IUser user,
+    public ResponseResult ExportContent(IUser user,
         string language,
         string defaultLanguage,
         string contentType,
@@ -20,7 +20,7 @@ public class ExportDataXml(IAppsCatalog appsCatalog, Generator<ExportListXml> ex
         ExportLanguageResolution exportLanguageReferences,
         string? selectedIds)
     {
-        var l = Log.Fn<FileResult>(
+        var l = Log.Fn<ResponseResult>(
             $"export content lang:{language}, deflang:{defaultLanguage}, ct:{contentType}, ids:{selectedIds}");
         SecurityHelpers.ThrowIfNotContentAdmin(user, l);
 
@@ -53,11 +53,12 @@ public class ExportDataXml(IAppsCatalog appsCatalog, Generator<ExportListXml> ex
             $"{(exportSelection == ExportSelection.Blank ? "Template" : "Data")} " +
             $"{DateTime.Now:yyyyMMddHHmmss}.xml";
 
-        return l.ReturnAsOk(new()
+        var file = new FileResult
         {
             FileName = fileName,
             ContentType = MimeTypeConstants.Xml,
             FileBytes = System.Text.Encoding.UTF8.GetBytes(fileContent)
-        });
+        };
+        return l.ReturnAsOk(ResponseResult.FromFile(file));
     }
 }

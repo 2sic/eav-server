@@ -30,7 +30,7 @@ public interface IAppQueryController
     IDictionary<string, IEnumerable<EavLightEntity>> Query(string name,
         int? appId = null,
         string? stream = null,
-        bool? includeGuid = false);
+        bool? includeGuid = null);
 
     /// <summary>
     /// POST a public query by name, with some minimal options.
@@ -53,7 +53,7 @@ public interface IAppQueryController
         QueryParametersDtoFromClient more,
         int? appId = null,
         string? stream = null,
-        bool? includeGuid = false);
+        bool? includeGuid = null);
 
     /// <summary>
     /// GET a public query from an app in a specific path.

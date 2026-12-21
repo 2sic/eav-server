@@ -23,8 +23,4 @@
     <Reference Include="System.Web" />
   </ItemGroup>
 
-  <ItemGroup Condition=" '$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="System.Runtime.Caching" Version="10.0.9" />
-  </ItemGroup>
-
 </Project>

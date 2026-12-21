@@ -10,20 +10,21 @@ public class ExportBundleFile(AppDataChain<ExportBundlePrepare> exportBundlePrep
     : ServiceWithSetup<IAppDataContext>("Api.EaCtEx", connect: [exportBundlePrepare, features])
 {
 
-    public FileResult JsonBundleExport(IUser user, Guid exportConfiguration, int indentation)
+    public ResponseResult JsonBundleExport(IUser user, Guid exportConfiguration, int indentation)
     {
-        var l = Log.Fn<FileResult>($"create Json Bundle Export for ExportConfiguration:{exportConfiguration}");
+        var l = Log.Fn<ResponseResult>($"create Json Bundle Export for ExportConfiguration:{exportConfiguration}");
         SecurityHelpers.ThrowIfNotSiteAdmin(user, l);
 
         features.Value.ThrowIfNotEnabled("This feature is required", BuiltInFeatures.DataExportImportBundles.Guid);
 
         var (export, fileContent) = exportBundlePrepare.New(MyOptions).CreateBundleExport(exportConfiguration, indentation);
 
-        return l.ReturnAsOk(new()
+        var file = new FileResult
         {
             FileName = export.FileName,
             ContentType = MimeTypeConstants.Json,
             FileBytes = System.Text.Encoding.UTF8.GetBytes(fileContent)
-        });
+        };
+        return l.ReturnAsOk(ResponseResult.FromFile(file));
     }
 }

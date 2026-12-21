@@ -73,9 +73,9 @@ public sealed class ContentTypes: CustomDataSource
     }
     private readonly IAppReaderFactory _appReaders;
 
-    private IEnumerable<ContentTypeUtil.ContentTypeSummary> GetList()
+    private IEnumerable<ContentTypeRaw> GetList()
     {
-        var l = Log.Fn<IEnumerable<ContentTypeUtil.ContentTypeSummary>>();
+        var l = Log.Fn<IEnumerable<ContentTypeRaw>>();
 
         var appId = OfAppId;
         // Get the scope. Make sure that an empty string will be ignored and "Default" is used
@@ -115,9 +115,10 @@ public sealed class ContentTypes: CustomDataSource
 
         var list = deDuplicate
             .OrderBy(type => type.Name)
-            .Select(type => new ContentTypeUtil.ContentTypeSummary(
-                type,
-                itemCounts.TryGetValue(type.NameId, out var itemCount) ? itemCount : 0))
+            .Select(type => new ContentTypeRaw(type)
+            {
+                Items = itemCounts.TryGetValue(type.NameId, out var itemCount) ? itemCount : 0,
+            })
             .ToList();
 
         return l.Return(list, $"{list.Count}");

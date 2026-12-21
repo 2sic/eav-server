@@ -1,4 +1,4 @@
-﻿using ToSic.Eav.Data.ContentTypes.Sys;
+﻿using ToSic.Eav.DataSources.Sys;
 using static System.Text.Json.Serialization.JsonIgnoreCondition;
 
 namespace ToSic.Eav.Ui.Context.Sys.Dto;
@@ -12,7 +12,7 @@ public record ContextAppDto: WebResourceDto
 
     public string? GettingStartedUrl { get; init; }
     public required string Folder { get; init; }
-    public HasPermissionsDto? Permissions { get; init; }
+    public PermissionsInfoRawPart? Permissions { get; init; }
         
     /// <summary>
     /// App API Root. Not 100% correct because it doesn't contain the App identity or anything

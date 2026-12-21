@@ -16,6 +16,13 @@ namespace ToSic.Eav.Data.ContentTypes.Sys;
 [ShowApiWhenReleased(ShowApiMode.Never)]
 public record ContentTypeDetailsModel : ModelFromEntity, IContentTypeDetails
 {
+    /// <summary>
+    /// Gets the identifier of the entity so the UI can provide editing experience on this item.
+    /// </summary>
+    [PrivateApi]
+    [ShowApiWhenReleased(ShowApiMode.Never)]
+    public int Id => Entity.EntityId;
+
     public string? Notes => GetThis<string>(null);
     public string? Icon => GetThis<string>(null);
     public string? Link => GetThis<string>(null);

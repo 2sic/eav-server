@@ -60,7 +60,7 @@ public class EntityIdFilter : DataSourceBase
             return l.ReturnAsError(Error.TryGetInFailed());
 
         var result = entityIds
-            .Select(eid => source.GetOne(eid)!)
+            .Select(eid => source.TryGetOne(eid)!)
             .Where(e => e != null!)
             .ToImmutableOpt();
 

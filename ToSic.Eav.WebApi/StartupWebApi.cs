@@ -50,18 +50,6 @@ public static class StartupWebApi
         services.TryAddTransient<EavCollectionJsonConverter>();
         services.TryAddTransient<EavJsonConverterFactory>();
 
-        // ResponseMaker must be scoped, as the api-controller must init this for use in other parts
-        // This ensures that generic backends (.net framework/core) can create a response object
-//#if NETCOREAPP
-        // In .net core, it does not need to be initialized in the controller.
-        //services.TryAddScoped<IResponseMaker, ResponseMakerNetCore>();
-//#else
-        // The initial dummy, which will always throw an exception if used. This is to ensure that the ResponseMaker is always overridden in the EAV WebApi.
-        //services.TryAddTransient<ResponseMakerToOverride>();
-        // The true registration for the IResponseMaker, requiring override.
-        //services.TryAddTransient<IResponseMaker>(OverrideService<IResponseMaker>.Register<ResponseMakerToOverride>());
-//#endif
-
         // v20 centralize log creation / access for an http request
         services.TryAddScoped<HttpRequestLoggingScoped>();
 
@@ -120,11 +108,7 @@ public static class StartupWebApi
     /// <param name="services"></param>
     /// <returns></returns>
     public static IServiceCollection AddEavWebApiTypedAfterEav(this IServiceCollection services)
-    {
-        // The ResponseMaker must be registered as generic, so that any specific registration will have priority
-        //services.TryAddScoped<IResponseMaker, ResponseMakerToOverride>();
-        return services;
-    }
+        => services;
 
     public static IServiceCollection AddEavWebApiFallbacks(this IServiceCollection services)
     {

@@ -1,9 +1,9 @@
-﻿using ToSic.Eav.Ui.Edit.Sys.Dto;
+﻿using ToSic.Eav.DataSources.Sys;
 using static System.Text.Json.Serialization.JsonIgnoreCondition;
 
-namespace ToSic.Eav.WebApi.Sys.Dto;
+namespace ToSic.Eav.Ui.Edit.Sys.Dto;
 
-public class EditInfoAttributeDto: EditInfoDto
+public class EditInfoAttributeDto: EditInfoRawPart
 {
     public EditInfoAttributeDto(IContentType contentType, IContentTypeField fieldDef): base(contentType)
     {
@@ -19,9 +19,11 @@ public class EditInfoAttributeDto: EditInfoDto
 
         // Check if the fieldDef is inherited from elsewhere #SharedFieldDefinition
         var sysSettings = fieldDef.SysSettings;
-        if (sysSettings == null) return;
+        if (sysSettings == null)
+            return;
         ReadOnly = sysSettings.Inherit != null || sysSettings.InheritMetadataMainGuid != null;
-        if (!ReadOnly) return;
+        if (!ReadOnly)
+            return;
 
         ReadOnlyMessage = "this fieldDef inherits from another fieldDef";
         EnableInherit = true;
@@ -32,11 +34,22 @@ public class EditInfoAttributeDto: EditInfoDto
         DisableEdit = DisableMetadata;
     }
 
-    [JsonIgnore(Condition = WhenWritingDefault)] public bool DisableSort { get; }
-    [JsonIgnore(Condition = WhenWritingDefault)] public bool DisableRename { get; }
-    [JsonIgnore(Condition = WhenWritingDefault)] public bool DisableMetadata { get; }
-    [JsonIgnore(Condition = WhenWritingDefault)] public bool DisableDelete { get; }
-    [JsonIgnore(Condition = WhenWritingDefault)] public bool DisableEdit { get; }
-    [JsonIgnore(Condition = WhenWritingDefault)] public bool EnableInherit { get; }
+    [JsonIgnore(Condition = WhenWritingDefault)]
+    public bool DisableSort { get; init; }
+
+    [JsonIgnore(Condition = WhenWritingDefault)]
+    public bool DisableRename { get; init; }
+
+    [JsonIgnore(Condition = WhenWritingDefault)]
+    public bool DisableMetadata { get; init; }
+
+    [JsonIgnore(Condition = WhenWritingDefault)]
+    public bool DisableDelete { get; init; }
+
+    [JsonIgnore(Condition = WhenWritingDefault)]
+    public bool DisableEdit { get; init; }
+
+    [JsonIgnore(Condition = WhenWritingDefault)]
+    public bool EnableInherit { get; init; }
 
 }
