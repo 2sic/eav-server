@@ -1,6 +1,6 @@
 using ToSic.Eav.Context.Sys;
 using ToSic.Eav.Data.ContentTypes;
-using ToSic.Eav.Data.ContentTypes.Sys;
+using ToSic.Eav.DataSources.Sys;
 
 namespace ToSic.Eav.Ui.Context.Sys.Dto;
 
@@ -29,5 +29,5 @@ public record ContextLanguageDto()
     public required bool? IsAllowed { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public required HasPermissionsDto? Permissions { get; init; }
+    public required PermissionsInfoRawPart? Permissions { get; init; }
 }

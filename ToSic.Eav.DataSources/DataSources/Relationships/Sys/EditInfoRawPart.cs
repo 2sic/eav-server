@@ -1,12 +1,15 @@
-﻿using ToSic.Eav.Data.Sys;
+﻿using System.Text.Json.Serialization;
+using ToSic.Eav.Data.Sys;
 using ToSic.Eav.Data.Sys.Ancestors;
 
-namespace ToSic.Eav.Ui.Edit.Sys.Dto;
+namespace ToSic.Eav.DataSources.Sys;
 
 /// <summary>
 /// Extends common DTOs to inform about it being read-only, and why
 /// </summary>
-public class EditInfoDto
+[PrivateApi]
+[ShowApiWhenReleased(ShowApiMode.Never)]
+public class EditInfoRawPart
 {
     public bool ReadOnly { get; init; }
 
@@ -16,9 +19,9 @@ public class EditInfoDto
     /// <summary>
     /// Explicit Empty Constructor for deserialization - important
     /// </summary>
-    public EditInfoDto() {}
+    public EditInfoRawPart() {}
 
-    public EditInfoDto(IContentType contentType)
+    public EditInfoRawPart(IContentType contentType)
     {
         // If entity is null it's probably going to be new, so assume it doesn't have an ancestor
         var hasAncestor = contentType.HasAncestor();
@@ -33,7 +36,7 @@ public class EditInfoDto
                 : null;
     }
 
-    public EditInfoDto(IEntity? entity)
+    public EditInfoRawPart(IEntity? entity)
     {
         if (entity == null)
             return;

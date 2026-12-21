@@ -100,7 +100,7 @@ public class MetadataTargets(
                 if (ct == null)
                     return [];
                 var contentTypeFactory = genDataFactory.New(options: new() { AppId = AppId, WithMetadata = true });
-                var ctEntity = contentTypeFactory.Create(new ContentTypeUtil.ContentTypeSummary(ct, items: 0));
+                var ctEntity = contentTypeFactory.Create(new ContentTypeRaw(ct) { Items = 0 });
                 return [ctEntity];
             }
 

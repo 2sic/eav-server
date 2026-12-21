@@ -1,4 +1,5 @@
-﻿using ToSic.Eav.Ui.Edit.Sys.Dto;
+﻿using ToSic.Eav.DataSources.Sys;
+using ToSic.Eav.Ui.Edit.Sys.Dto;
 
 namespace ToSic.Eav.DataFormats.EavLight.Sys;
 
@@ -20,7 +21,7 @@ partial class ConvertEntityToEavLight
     {
         try
         {
-            entityValues.Add("_EditInfo", new EditInfoDto(entity));
+            entityValues.Add("_EditInfo", new EditInfoRawPart(entity));
         }
         catch { /* ignore */ }
     }

@@ -1,8 +1,9 @@
 ﻿using ToSic.Eav.Apps.Sys;
 using ToSic.Eav.Data.ContentTypes.Sys;
 using ToSic.Eav.DataFormats.EavLight;
+using ToSic.Eav.DataSources.Sys;
 using ToSic.Eav.ImportExport.Json.V1;
-using ToSic.Eav.WebApi.Sys.Dto;
+using ToSic.Eav.Ui.Edit.Sys.Dto;
 
 namespace ToSic.Eav.Data.ContentTypes.Fields.Sys;
 
@@ -24,13 +25,15 @@ public class ContentTypeFieldRaw: IRawEntityAutoConvert
     
     public bool IsTitle { get; init; }
     public int AttributeId { get; init; }
+
     [ContentTypeField(Type = ValueTypes.Object)]
     public required IDictionary<string, EavLightEntity> Metadata { get; init; }
+
     [ContentTypeField(Type = ValueTypes.Object)]
     public required InputTypeInfo? InputTypeConfig { get; init; }
 
     [ContentTypeField(Type = ValueTypes.Object)]
-    public required HasPermissionsDto Permissions { get; init; }
+    public required PermissionsInfoRawPart Permissions { get; init; }
 
     [JsonPropertyName("imageConfiguration")]
     [ContentTypeField(Type = ValueTypes.Object)]

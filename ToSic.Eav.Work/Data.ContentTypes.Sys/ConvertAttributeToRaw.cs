@@ -70,10 +70,7 @@ public class ConvertAttributeToRaw(
             AttributeId = a.AttributeId,
             Metadata = inputConfigs.InputMetadata,
             InputTypeConfig = AppInputTypes.FirstOrDefault(it => it.Type == inputType),
-            Permissions = new()
-            {
-                Count = a.Metadata.Permissions.Count()
-            },
+            Permissions = new(a),
 
             ImageConfiguration = new()
             {

@@ -1,4 +1,5 @@
-﻿using ToSic.Eav.ImportExport.Json.V1;
+﻿using ToSic.Eav.DataSources.Sys;
+using ToSic.Eav.ImportExport.Json.V1;
 using ToSic.Eav.Ui.Edit.Sys.Dto;
 
 namespace ToSic.Eav.Ui.Edit.Sys;
@@ -81,7 +82,7 @@ public record ItemIdentifier
 
     #region New EditInfo for v13 / Shared Apps
 
-    public EditInfoDto? EditInfo { get; init; }
+    public EditInfoRawPart? EditInfo { get; init; }
 
     #endregion
 

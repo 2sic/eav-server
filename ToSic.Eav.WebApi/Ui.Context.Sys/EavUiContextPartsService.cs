@@ -160,7 +160,7 @@ public sealed class EavUiContextPartsService(
 
         return result with
         {
-            Permissions = new() { Count = AppReader.Specs.Metadata.Permissions.Count() },
+            Permissions = new(AppReader.Specs.Metadata),
             IsShared = AppReader.IsShared(),
             IsInherited = AppReader.IsInherited()
         };
