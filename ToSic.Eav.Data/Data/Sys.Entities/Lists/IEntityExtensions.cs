@@ -59,8 +59,8 @@ public static class IEntityExtensions
                 .ToListOpt();
     }
 
-    public static IEntity? IfOfType(this IEntity entity, string typeName) 
-        => entity.Type.Is(typeName) ? entity : null;
+    public static IEntity? KeepIfTypeIs(this IEntity? entity, string typeName) 
+        => entity?.Type.Is(typeName) == true ? entity : null;
 
 
     [ShowApiWhenReleased(ShowApiMode.Never)]
